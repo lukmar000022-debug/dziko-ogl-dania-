@@ -7,15 +7,31 @@
   if (!client) { gallery.innerHTML = '<p class="empty">Nie udało się połączyć z galerią.</p>'; countdown.textContent = 'Wkrótce'; return; }
   let nextPublication = null;
   async function loadGallery() {
-    const { data, error } = await client.from('artworks').select('id,title,storage_path,scheduled_at,created_at').lte('scheduled_at', new Date().toISOString()).order('scheduled_at',{ascending:false});
+    const { data, error } = await client.from('artworks').select('id,title,storage_path,scheduled_at,created_at,views').lte('scheduled_at', new Date().toISOString()).order('scheduled_at',{ascending:false});
     if (error) { gallery.innerHTML = '<p class="empty">GALERIA JEST CHWILOWO NIEDOSTĘPNA</p>'; return; }
     if (!data?.length) { gallery.innerHTML = '<p class="empty">NOWE OBRAZY WKRÓTCE</p>'; return; }
     gallery.innerHTML = data.map(item => {
       const { data: urlData } = client.storage.from('artworks').getPublicUrl(item.storage_path);
       const title = escapeHtml(item.title || 'Bez tytułu');
       const date = new Date(item.scheduled_at || item.created_at).toLocaleDateString('pl-PL',{year:'numeric',month:'long',day:'numeric'});
-      return '<figure class="artwork"><div class="artwork-image-wrap"><img loading="lazy" src="'+escapeAttr(urlData.publicUrl)+'" alt="'+title+'"><span class="artwork-watermark" aria-hidden="true">DZIKOŚĆ OGLĄDANIA</span></div><figcaption>'+title+'<time>'+date+'</time></figcaption></figure>';
+      return '<figure class="artwork" data-artwork-id="'+escapeAttr(item.id)+'"><div class="artwork-image-wrap"><img loading="lazy" src="'+escapeAttr(urlData.publicUrl)+'" alt="'+title+'"><span class="artwork-watermark" aria-hidden="true">DZIKOŚĆ OGLĄDANIA</span></div><figcaption>'+title+'<div class="artwork-meta"><time>'+date+'</time><span class="artwork-views" aria-label="Liczba wyświetleń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="view-count">'+formatViews(item.views || 0)+'</span></span></div></figcaption></figure>';
     }).join('');
+    recordArtworkViews(data);
+  }
+  async function recordArtworkViews(items) {
+    await Promise.all(items.map(async item => {
+      const { data, error } = await client.rpc('increment_artwork_view', { artwork_id: item.id });
+      if (error) {
+        console.warn('Nie udało się zaktualizować licznika wyświetleń:', error.message);
+        return;
+      }
+      const card = gallery.querySelector('[data-artwork-id="'+CSS.escape(String(item.id))+'"]');
+      const count = card?.querySelector('.view-count');
+      if (count && typeof data === 'number') count.textContent = formatViews(data);
+    }));
+  }
+  function formatViews(value) {
+    return new Intl.NumberFormat('pl-PL').format(Number(value) || 0);
   }
   async function loadNextPublication() {
     const { data, error } = await client.from('artworks').select('scheduled_at').gt('scheduled_at',new Date().toISOString()).order('scheduled_at',{ascending:true}).limit(1);
