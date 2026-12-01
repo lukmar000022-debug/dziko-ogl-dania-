@@ -33,6 +33,19 @@
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function escapeAttr(s){return escapeHtml(s);}
+
+
+  // Podstawowe utrudnienia kopiowania obrazów (nie blokują zrzutów ekranu).
+  document.addEventListener('contextmenu', event => {
+    if (event.target.closest('.artwork img')) event.preventDefault();
+  });
+  document.addEventListener('dragstart', event => {
+    if (event.target.closest('.artwork img')) event.preventDefault();
+  });
+  document.addEventListener('copy', event => {
+    if (event.target.closest?.('.artwork')) event.preventDefault();
+  });
+
   loadGallery(); loadNextPublication(); setInterval(tick,1000);
   window.addEventListener('focus',()=>{loadGallery();loadNextPublication();});
 })();
