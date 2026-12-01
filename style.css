@@ -316,3 +316,39 @@ footer {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+
+/* Widoczny, półprzezroczysty znak wodny na każdym zdjęciu w galerii */
+.artwork-image-wrap {
+  position: relative;
+  overflow: hidden;
+  line-height: 0;
+  background: #10130f;
+}
+.artwork-image-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: auto;
+}
+.artwork-watermark {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: rgba(255, 255, 255, .58);
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(17px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: .13em;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .85);
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
