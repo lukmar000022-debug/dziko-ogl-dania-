@@ -204,15 +204,16 @@ button:hover,
   margin: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  overflow: hidden;
 }
 
 .artwork img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
-  max-height: 700px;
-  object-fit: contain;
+  max-height: none;
+  object-fit: unset;
+  object-position: center;
   background: #10130f;
 }
 
