@@ -35,16 +35,46 @@
   function escapeAttr(s){return escapeHtml(s);}
 
 
-  // Podstawowe utrudnienia kopiowania obrazów (nie blokują zrzutów ekranu).
+  // Utrudnienia kopiowania obrazów. To wyłącznie bariery po stronie przeglądarki.
+  const isArtworkTarget = target => target instanceof Element && !!target.closest('.artwork');
+
   document.addEventListener('contextmenu', event => {
-    if (event.target.closest('.artwork img')) event.preventDefault();
+    if (isArtworkTarget(event.target)) event.preventDefault();
   });
   document.addEventListener('dragstart', event => {
-    if (event.target.closest('.artwork img')) event.preventDefault();
+    if (isArtworkTarget(event.target)) event.preventDefault();
+  });
+  document.addEventListener('selectstart', event => {
+    if (isArtworkTarget(event.target)) event.preventDefault();
   });
   document.addEventListener('copy', event => {
-    if (event.target.closest?.('.artwork')) event.preventDefault();
+    const selection = window.getSelection();
+    if (isArtworkTarget(event.target) || (selection && isArtworkTarget(selection.anchorNode?.parentElement))) {
+      event.preventDefault();
+    }
   });
+
+  // Ogranicza popularne skróty zapisu, drukowania, kopiowania obrazu i otwierania narzędzi.
+  document.addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    const modifier = event.ctrlKey || event.metaKey;
+    const selection = window.getSelection();
+    const selectionInArtwork = selection && isArtworkTarget(selection.anchorNode?.parentElement);
+    const imageFocused = isArtworkTarget(document.activeElement);
+    if ((modifier && ['s', 'p'].includes(key)) ||
+        (modifier && ['c', 'x'].includes(key) && (selectionInArtwork || imageFocused)) ||
+        (event.key === 'F12') ||
+        (modifier && event.shiftKey && ['i', 'j', 'c'].includes(key))) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
+  // Blokuje menu wywoływane długim dotknięciem na zdjęciu w obsługujących to przeglądarkach.
+  document.addEventListener('touchstart', event => {
+    if (isArtworkTarget(event.target)) event.target.closest('.artwork')?.classList.add('touching-artwork');
+  }, { passive: true });
+
 
   loadGallery(); loadNextPublication(); setInterval(tick,1000);
   window.addEventListener('focus',()=>{loadGallery();loadNextPublication();});
