@@ -290,3 +290,14 @@ footer {
   opacity: .6;
   cursor: wait;
 }
+
+
+/* Nagłówek marki: krój starej maszyny do pisania z polskimi znakami */
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
+
+.brand-name {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-weight: 400;
+  letter-spacing: .015em;
+  line-height: 1.15;
+}
