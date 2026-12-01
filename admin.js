@@ -33,11 +33,26 @@
   });
   async function loadList(){
     const target=document.getElementById('admin-list');
-    const {data,error}=await db.from('artworks').select('id,title,scheduled_at').order('scheduled_at',{ascending:true});
+    const {data,error}=await db.from('artworks').select('id,title,storage_path,scheduled_at').order('scheduled_at',{ascending:true});
     if(error){target.textContent='Nie udało się pobrać listy.';return;}
     if(!data?.length){target.textContent='Brak obrazów.';return;}
-    target.innerHTML=data.map(x=>'<p>'+escapeHtml(x.title||'Bez tytułu')+' — '+new Date(x.scheduled_at).toLocaleString('pl-PL')+'</p>').join('');
+    target.innerHTML=data.map(x=>{
+      const {data:url}=db.storage.from('artworks').getPublicUrl(x.storage_path);
+      return '<div class="admin-artwork"><img src="'+escapeAttr(url.publicUrl)+'" alt=""><div class="admin-artwork-info"><strong>'+escapeHtml(x.title||'Bez tytułu')+'</strong><span>'+new Date(x.scheduled_at).toLocaleString('pl-PL')+'</span><button type="button" class="delete-artwork" data-id="'+escapeAttr(x.id)+'" data-path="'+escapeAttr(x.storage_path)+'">Usuń ten obraz</button></div></div>';
+    }).join('');
+    target.querySelectorAll('.delete-artwork').forEach(button=>button.addEventListener('click',async()=>{
+      const title=button.parentElement.querySelector('strong').textContent;
+      if(!confirm('Czy na pewno usunąć obraz „'+title+'” na stałe?'))return;
+      button.disabled=true;button.textContent='Usuwanie…';
+      const id=button.dataset.id,path=button.dataset.path;
+      const {error:rowError}=await db.from('artworks').delete().eq('id',id);
+      if(rowError){status.textContent='Nie udało się usunąć wpisu: '+rowError.message;button.disabled=false;button.textContent='Usuń ten obraz';return;}
+      const {error:fileError}=await db.storage.from('artworks').remove([path]);
+      status.textContent=fileError?'Wpis usunięty z galerii, ale plik w magazynie wymaga usunięcia: '+fileError.message:'Obraz został usunięty z galerii i magazynu plików.';
+      loadList();
+    }));
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function escapeAttr(s){return escapeHtml(s);}
   db.auth.onAuthStateChange(()=>refresh());refresh();
 })();
