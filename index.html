@@ -3,12 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130f">
   <title>Dzikość oglądania</title>
+  <meta name="description" content="Galeria obrazów — Dzikość oglądania.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Dzikość oglądania — strona główna">
+      <div class="logo-placeholder" aria-hidden="true">D<span>O</span></div>
+      <span class="brand-name">dzikość oglądania</span>
+    </a>
+    <p class="tagline">Obrazy, które zostają na dłużej.</p>
+  </header>
   <main>
-    <h1>Dzikość oglądania</h1>
-    <p>Galeria obrazów — wkrótce.</p>
+    <section class="countdown-panel" aria-live="polite">
+      <p class="eyebrow">Następna publikacja</p>
+      <div id="countdown" class="countdown">Sprawdzam termin…</div>
+      <p id="next-date" class="muted"></p>
+    </section>
+    <section class="gallery-section">
+      <div class="section-heading">
+        <p class="eyebrow">Kolekcja</p>
+        <h1>Galeria</h1>
+      </div>
+      <div id="gallery" class="gallery-grid"><p class="muted">Ładowanie galerii…</p></div>
+      <p id="gallery-message" class="muted" role="status"></p>
+    </section>
   </main>
+  <footer><span>Dzikość oglądania</span><span>© <span id="year"></span></span></footer>
 </body>
 </html>
