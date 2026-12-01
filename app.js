@@ -8,8 +8,8 @@
   let nextPublication = null;
   async function loadGallery() {
     const { data, error } = await client.from('artworks').select('id,title,storage_path,scheduled_at,created_at').lte('scheduled_at', new Date().toISOString()).order('scheduled_at',{ascending:false});
-    if (error) { gallery.innerHTML = '<p class="empty">Galeria jest chwilowo niedostępna.</p>'; return; }
-    if (!data?.length) { gallery.innerHTML = '<p class="empty">Pierwsze obrazy pojawią się tutaj już wkrótce.</p>'; return; }
+    if (error) { gallery.innerHTML = '<p class="empty">GALERIA JEST CHWILOWO NIEDOSTĘPNA</p>'; return; }
+    if (!data?.length) { gallery.innerHTML = '<p class="empty">NOWE OBRAZY WKRÓTCE</p>'; return; }
     gallery.innerHTML = data.map(item => {
       const { data: urlData } = client.storage.from('artworks').getPublicUrl(item.storage_path);
       const title = escapeHtml(item.title || 'Bez tytułu');
@@ -19,7 +19,7 @@
   }
   async function loadNextPublication() {
     const { data, error } = await client.from('artworks').select('scheduled_at').gt('scheduled_at',new Date().toISOString()).order('scheduled_at',{ascending:true}).limit(1);
-    if(error || !data?.length){nextPublication=null;countdown.textContent='Nowe obrazy wkrótce';nextDate.textContent='Kolejna publikacja nie jest jeszcze zaplanowana.';return;}
+    if(error || !data?.length){nextPublication=null;countdown.textContent='NOWE OBRAZY WKRÓTCE';nextDate.textContent='Kolejna publikacja nie jest jeszcze zaplanowana.';return;}
     nextPublication=new Date(data[0].scheduled_at);
     nextDate.textContent='Planowana publikacja: '+nextPublication.toLocaleString('pl-PL',{dateStyle:'long',timeStyle:'short'});
     tick();
