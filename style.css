@@ -256,3 +256,37 @@ footer {
     padding: 19px;
   }
 }
+
+
+.admin-artwork {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-artwork img {
+  width: 104px;
+  height: 104px;
+  object-fit: cover;
+  background: #111710;
+}
+.admin-artwork-info {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-artwork-info span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.delete-artwork {
+  justify-self: start;
+  background: #6b2925;
+  color: #fff;
+  padding: 9px 12px;
+}
+.delete-artwork:disabled {
+  opacity: .6;
+  cursor: wait;
+}
