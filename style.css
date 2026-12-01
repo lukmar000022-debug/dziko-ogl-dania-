@@ -301,3 +301,9 @@ footer {
   letter-spacing: .015em;
   line-height: 1.15;
 }
+
+
+/* Wtopienie czarnego tła pliku logo w tło strony */
+.brand-logo {
+  mix-blend-mode: screen;
+}
