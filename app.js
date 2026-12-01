@@ -27,7 +27,7 @@
       }
       const card = gallery.querySelector('[data-artwork-id="'+CSS.escape(String(item.id))+'"]');
       const count = card?.querySelector('.view-count');
-      if (count && typeof data === 'number') count.textContent = formatViews(data);
+      if (count && data != null && Number.isFinite(Number(data))) count.textContent = formatViews(data);
     }));
   }
   function formatViews(value) {
