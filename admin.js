@@ -26,7 +26,8 @@
     const path=crypto.randomUUID()+'.'+ext;
     const {error:uploadError}=await db.storage.from('artworks').upload(path,file,{contentType:file.type,upsert:false});
     if(uploadError){status.textContent='Nie udało się przesłać obrazu: '+uploadError.message;return;}
-    const {error:insertError}=await db.from('artworks').insert({title:title||null,storage_path:path,scheduled_at:new Date(date).toISOString()});
+    const {data:{user}}=await db.auth.getUser();
+    const {error:insertError}=await db.from('artworks').insert({title:title||null,storage_path:path,scheduled_at:new Date(date).toISOString(),created_by:user.id});
     if(insertError){await db.storage.from('artworks').remove([path]);status.textContent='Obraz przesłano, ale nie udało się zapisać terminu: '+insertError.message;return;}
     e.target.reset();status.textContent='Obraz został zaplanowany.';loadList();
   });
