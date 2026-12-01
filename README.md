@@ -23,3 +23,7 @@ Aby włączyć konto administratora:
 
 ## Logo i licznik
 W nagłówku jest tymczasowy znak typograficzny. Należy zastąpić go przesłanym logo, gdy będzie dostępne w repozytorium. Publiczne RLS obecnie pokazuje tylko opublikowane obrazy; licznik do przyszłej publikacji wymaga bezpiecznego publicznego endpointu zwracającego wyłącznie termin kolejnej publikacji.
+
+
+## Licznik wyświetleń obrazów
+Publiczna galeria wywołuje funkcję RPC `public.increment_artwork_view(uuid)` dla każdego opublikowanego obrazu. Funkcja zwiększa licznik po stronie bazy i zwraca nową wartość. Kolumna `views` oraz funkcja muszą zostać utworzone jednorazowo w Supabase SQL Editor. Instrukcja jest w pliku `supabase-views.sql`.
