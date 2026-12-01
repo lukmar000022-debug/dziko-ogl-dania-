@@ -1,12 +1,11 @@
 (() => {
   const client = window.supabase?.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
   const gallery = document.getElementById('gallery');
-  const message = document.getElementById('gallery-message');
   const countdown = document.getElementById('countdown');
   const nextDate = document.getElementById('next-date');
   document.getElementById('year').textContent = new Date().getFullYear();
   if (!client) { gallery.innerHTML = '<p class="empty">Nie udało się połączyć z galerią.</p>'; countdown.textContent = 'Wkrótce'; return; }
-  let timer;
+  let nextPublication = null;
   async function loadGallery() {
     const { data, error } = await client.from('artworks').select('id,title,storage_path,scheduled_at,created_at').lte('scheduled_at', new Date().toISOString()).order('scheduled_at',{ascending:false});
     if (error) { gallery.innerHTML = '<p class="empty">Galeria jest chwilowo niedostępna.</p>'; return; }
@@ -19,13 +18,21 @@
     }).join('');
   }
   async function loadNextPublication() {
-    // Public RLS exposes published items only; the next future date is therefore
-    // displayed after the public schedule endpoint is configured.
-    countdown.textContent = 'Nowe obrazy wkrótce';
-    nextDate.textContent = 'Zajrzyj ponownie — kolekcja będzie się rozwijać.';
+    const { data, error } = await client.from('artworks').select('scheduled_at').gt('scheduled_at',new Date().toISOString()).order('scheduled_at',{ascending:true}).limit(1);
+    if(error || !data?.length){nextPublication=null;countdown.textContent='Nowe obrazy wkrótce';nextDate.textContent='Kolejna publikacja nie jest jeszcze zaplanowana.';return;}
+    nextPublication=new Date(data[0].scheduled_at);
+    nextDate.textContent='Planowana publikacja: '+nextPublication.toLocaleString('pl-PL',{dateStyle:'long',timeStyle:'short'});
+    tick();
+  }
+  function tick(){
+    if(!nextPublication)return;
+    const ms=nextPublication.getTime()-Date.now();
+    if(ms<=0){countdown.textContent='Już opublikowano';loadGallery();loadNextPublication();return;}
+    const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+    countdown.textContent=[d+' dni',String(h).padStart(2,'0')+' godz.',String(m).padStart(2,'0')+' min.',String(s).padStart(2,'0')+' sek.'].join('  ·  ');
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function escapeAttr(s){return escapeHtml(s);}
-  loadGallery(); loadNextPublication();
-  window.addEventListener('focus',loadGallery);
+  loadGallery(); loadNextPublication(); setInterval(tick,1000);
+  window.addEventListener('focus',()=>{loadGallery();loadNextPublication();});
 })();
