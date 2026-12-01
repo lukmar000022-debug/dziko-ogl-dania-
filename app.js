@@ -14,7 +14,7 @@
       const { data: urlData } = client.storage.from('artworks').getPublicUrl(item.storage_path);
       const title = escapeHtml(item.title || 'Bez tytułu');
       const date = new Date(item.scheduled_at || item.created_at).toLocaleDateString('pl-PL',{year:'numeric',month:'long',day:'numeric'});
-      return '<figure class="artwork"><img loading="lazy" src="'+escapeAttr(urlData.publicUrl)+'" alt="'+title+'"><figcaption>'+title+'<time>'+date+'</time></figcaption></figure>';
+      return '<figure class="artwork"><div class="artwork-image-wrap"><img loading="lazy" src="'+escapeAttr(urlData.publicUrl)+'" alt="'+title+'"><span class="artwork-watermark" aria-hidden="true">DZIKOŚĆ OGLĄDANIA</span></div><figcaption>'+title+'<time>'+date+'</time></figcaption></figure>';
     }).join('');
   }
   async function loadNextPublication() {
