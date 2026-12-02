@@ -12,7 +12,7 @@
   document.getElementById('login-form').addEventListener('submit',async e=>{
     e.preventDefault();loginStatus.textContent='Logowanie…';
     const {data,error}=await db.auth.signInWithPassword({email:document.getElementById('email').value,password:document.getElementById('password').value});
-    if(error){loginStatus.textContent='Nie udało się zalogować. Sprawdź e-mail i hasło.';return;}
+    if(error){loginStatus.textContent='Błąd Supabase: '+error.message;return;}
     if(!isAdmin(data.user)){await db.auth.signOut();loginStatus.textContent='To konto nie ma uprawnień administratora. Administrator musi mieć przypisaną rolę admin.';return;}
     await refresh();
   });
